@@ -1,0 +1,8 @@
+.venv
+venv
+__pycache__
+.git
+*.md
+mock_payloads
+.env
+.pytest_cache

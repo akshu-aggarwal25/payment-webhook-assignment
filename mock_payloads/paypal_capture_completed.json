@@ -1,0 +1,12 @@
+{
+  "id": "WH-2PP12345678901234",
+  "event_type": "PAYMENT.CAPTURE.COMPLETED",
+  "resource": {
+    "id": "pay_paypal_demo_01",
+    "status": "COMPLETED",
+    "amount": {
+      "currency_code": "USD",
+      "value": "10.00"
+    }
+  }
+}

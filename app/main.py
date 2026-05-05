@@ -1,5 +1,9 @@
+from __future__ import annotations
+
 import json
-from typing import Annotated
+from typing import Dict, List, Optional, Union
+
+from typing_extensions import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
@@ -19,7 +23,7 @@ def on_startup() -> None:
     init_db()
 
 
-def _extract_signature_header(request: Request, settings) -> str | None:
+def _extract_signature_header(request: Request, settings) -> Optional[str]:
     raz = request.headers.get(settings.signature_header_razorpay)
     if raz:
         return raz
@@ -28,7 +32,7 @@ def _extract_signature_header(request: Request, settings) -> str | None:
 
 @app.post(
     "/webhook/payments",
-    response_model=WebhookAcceptedResponse | WebhookDuplicateResponse,
+    response_model=Union[WebhookAcceptedResponse, WebhookDuplicateResponse],
     responses={400: {"description": "Invalid JSON"}, 403: {"description": "Invalid or missing signature"}},
 )
 async def receive_payment_webhook(request: Request, db: Annotated[Session, Depends(get_db)]) -> Response:
@@ -73,15 +77,15 @@ async def receive_payment_webhook(request: Request, db: Annotated[Session, Depen
     )
 
 
-@app.get("/payments/{payment_id}/events", response_model=list[PaymentEventItem])
+@app.get("/payments/{payment_id}/events", response_model=List[PaymentEventItem])
 def get_payment_events(
     payment_id: str,
     db: Annotated[Session, Depends(get_db)],
-) -> list[PaymentEventItem]:
+) -> List[PaymentEventItem]:
     rows = list_events_for_payment(db, payment_id)
     return [PaymentEventItem(event_type=r.event_type, received_at=r.received_at) for r in rows]
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
+def health() -> Dict[str, str]:
     return {"status": "ok"}

@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import Optional, Tuple
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -5,7 +9,7 @@ from app.models import PaymentWebhookEvent, utcnow
 from app.services.parser import parse_webhook_payload
 
 
-def store_webhook_event(db: Session, raw_payload: dict) -> tuple[PaymentWebhookEvent | None, bool, str]:
+def store_webhook_event(db: Session, raw_payload: dict) -> Tuple[Optional[PaymentWebhookEvent], bool, str]:
     """
     Persists webhook. Returns (row, is_duplicate, event_id).
     """
